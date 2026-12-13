@@ -1,0 +1,15 @@
+menu "Desktop terminal"
+
+    config TERMINAL_WIFI_SSID
+        string "2.4 GHz Wi-Fi SSID (leave empty for offline use)"
+        default ""
+
+    config TERMINAL_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+
+    config TERMINAL_INBOX_PIN
+        string "LAN message board posting PIN (4-16 characters; empty disables posting)"
+        default ""
+
+endmenu

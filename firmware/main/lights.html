@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 · LIGHTS 灯光控制</title>
+<style>
+:root{font:15px system-ui,"Microsoft YaHei",sans-serif;color:#203244;background:#f3f6fa;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}main{max-width:880px;margin:auto;padding:28px 18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:25px;margin:0 0 8px}h2{font-size:17px;margin:0 0 16px}
+a{color:#1769aa}nav{margin:10px 0 20px}nav a{margin-right:16px}.badge{border-radius:20px;padding:8px 13px;background:#e7edf4;white-space:nowrap;font-size:13px}
+.badge[data-state="ok"]{color:#08744f;background:#e4f5ec}.badge[data-state="error"]{color:#a73b38;background:#fdeceb}
+.auth,.card{background:white;border:1px solid #e0e7ef;border-radius:16px;padding:22px;margin-bottom:16px}
+.auth label{display:block;font-weight:600;margin-bottom:8px}.auth small,small{color:#65768a;line-height:1.65}.auth input{width:min(100%,280px);margin-right:12px}
+.grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:16px}.preview{text-align:center}.lamp{width:110px;height:110px;border-radius:50%;border:9px solid #f1f5f9;background:#dfe7ef;margin:20px auto}
+.hex-preview{font:25px ui-monospace,Consolas,monospace;margin:12px 0}.row{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px}
+.row label{font-weight:600}.row input[type="number"]{width:72px}.slider{margin:19px 0}.slider input[type="range"]{width:100%;accent-color:#1769aa}
+input,button{font:inherit}input[type="text"],input[type="password"],input[type="number"]{padding:9px;border:1px solid #bccbd9;border-radius:8px}
+input[type="color"]{width:64px;height:43px;border:1px solid #bccbd9;background:white;border-radius:8px}#hex{width:125px;text-transform:uppercase}
+button{padding:10px 16px;border:0;border-radius:9px;background:#1769aa;color:white;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}
+#power{width:100%;background:#188363}#power[aria-pressed="false"]{background:#485b6e}.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px}.presets button{font-size:13px;background:#eef3f8;color:#30495f;padding:10px 5px}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.facts dt{color:#718397;font-size:12px;margin-bottom:5px}.facts dd{margin:0;overflow-wrap:anywhere}
+#status{min-height:24px;line-height:1.6;white-space:pre-wrap}#status[data-error="true"]{color:#af403a}.hint{background:#edf5ff;border-radius:8px;padding:12px;line-height:1.7;font-size:14px}
+fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled{opacity:.55}:focus-visible{outline:3px solid #86b8f1;outline-offset:3px}
+footer{text-align:center;color:#718397;font-size:12px;line-height:1.7;margin-top:20px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.card,.auth{padding:19px}.preview .lamp{width:80px;height:80px;margin:12px auto}header{align-items:flex-start}h1{font-size:22px}.auth input{margin-right:0}.auth small{display:block;margin-top:8px}}
+@media(max-width:360px){.card .row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:no-preference){.lamp{transition:background .1s}}
+</style>
+</head>
+<body><main>
+<header><div><h1>LIGHTS · RGB 灯光</h1><small>ESP32 桌面小终端 · GPIO 17</small></div><span id="connection" class="badge" data-state="pending">连接中</span></header>
+<nav><a href="/">留言板</a><a href="/music">音乐频谱</a></nav>
+<section class="auth"><label for="pin">控制 PIN</label><input id="pin" type="password" minlength="4" maxlength="16" autocomplete="off" placeholder="与留言板使用同一个 PIN"><small>仅保留在本次页面，不写入浏览器存储。</small><p id="pinHint">输入 PIN 后可以控制灯光；无需重新配网。</p></section>
+<fieldset id="controls" disabled>
+<div class="grid">
+<section class="card preview"><h2>LIGHTS 目标设置</h2><div id="lamp" class="lamp" aria-hidden="true"></div><p id="previewHex" class="hex-preview">#FFFFFF</p><p id="previewDetail">亮度 13% · 已关闭</p><button id="power" aria-pressed="false">打开 RGB 灯</button><p><small>关闭时保留颜色和亮度，打开后恢复。选择颜色或预设会自动开灯。</small></p></section>
+<section class="card"><h2>颜色与亮度</h2>
+<div class="row"><label for="picker">选色</label><input id="picker" type="color" value="#ffffff"><label for="hex">HEX</label><input id="hex" type="text" maxlength="7" value="#FFFFFF" spellcheck="false" aria-label="十六进制颜色，例如 #FF8000"></div>
+<div class="slider"><div class="row"><label for="r">红 R</label><input id="rn" type="number" min="0" max="255" step="1" value="255" aria-label="红色数值"></div><input id="r" type="range" min="0" max="255" value="255"></div>
+<div class="slider"><div class="row"><label for="g">绿 G</label><input id="gn" type="number" min="0" max="255" step="1" value="255" aria-label="绿色数值"></div><input id="g" type="range" min="0" max="255" value="255"></div>
+<div class="slider"><div class="row"><label for="b">蓝 B</label><input id="bn" type="number" min="0" max="255" step="1" value="255" aria-label="蓝色数值"></div><input id="b" type="range" min="0" max="255" value="255"></div>
+<div class="slider"><div class="row"><label for="brightness">总亮度</label><input id="brightnessn" type="number" min="0" max="100" step="1" value="13" aria-label="亮度百分比"></div><input id="brightness" type="range" min="0" max="100" value="13"><small>0% 为熄灭，100% 为最高输出。低亮度时会有 8 位量化台阶。</small></div>
+<div class="presets"><button data-preset="255,0,0">红</button><button data-preset="0,255,0">绿</button><button data-preset="0,0,255">蓝</button><button data-preset="255,255,0">黄</button><button data-preset="0,255,255">青</button><button data-preset="255,0,255">紫</button><button data-preset="255,255,255">白</button><button id="off">关灯</button></div>
+<div class="actions"><button id="next">下一种颜色</button><button id="apply">应用当前设置</button></div>
+</section></div></fieldset>
+<section class="card"><h2>开发板反馈</h2><p id="ownerHint" class="hint">正在读取灯光状态…</p><dl class="facts"><div><dt>已保存的 LIGHTS 设置</dt><dd id="confirmed">—</dd></div><div><dt>最后发送到灯珠的 RGB 数值</dt><dd id="emitted">—</dd></div><div><dt>当前灯光控制者</dt><dd id="owner">—</dd></div><div><dt>本次开机操作次数</dt><dd id="counts">—</dd></div></dl><p id="status" role="status" aria-live="polite">正在连接开发板…</p><button id="retry">重新同步 / 重试</button></section>
+<footer>手机或电脑与 ESP32 在同一局域网即可使用，无需联网下载页面资源。<br>设置只保存在 RAM，断电恢复默认关闭、亮度 13%。HTTP 与 PIN 未加密，仅用于可信局域网。</footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const ids = ['connection','pin','pinHint','controls','lamp','previewHex','previewDetail','power','picker','hex',
+    'r','g','b','rn','gn','bn','brightness','brightnessn','next','apply','off','ownerHint','confirmed','emitted','owner','counts','status','retry'];
+  const ui = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+  const owners = ['LIGHTS','MUSIC','POMODORO','REACTION','BT_REMOTE','AI_CHAT'];
+  let draft = {on:false,r:255,g:255,b:255,brightness:13};
+  let ready = false, allowed = false, inFlight = false, nextQueued = false, nextBusy = false;
+  let pollPending = true, authBlocked = false, pointerEditing = false;
+  let version = 0, acceptedVersion = 0, lastEdit = 0, lastPost = 0, postReady = 0, retryAt = 0, timer = null;
+  const dirty = () => version !== acceptedVersion;
+  const validPin = () => ui.pin.value.length >= 4 && ui.pin.value.length <= 16;
+  const hex = color => '#' + ['r','g','b'].map(key => color[key].toString(16).padStart(2,'0')).join('').toUpperCase();
+  const settings = state => ({on:state.on,r:state.r,g:state.g,b:state.b,brightness:state.brightness});
+  const emitted = color => color.on ? [color.r,color.g,color.b].map(c => Math.round(c * color.brightness / 100)) : [0,0,0];
+  const editing = () => pointerEditing || ['hex','rn','gn','bn','brightnessn'].includes(document.activeElement && document.activeElement.id);
+  function feedback(text, error = false) { ui.status.textContent = text; ui.status.dataset.error = String(error); }
+  function connection(text, state) { ui.connection.textContent = text; ui.connection.dataset.state = state; }
+  function enable() { ui.controls.disabled = !ready || !allowed || !validPin() || nextBusy; ui.next.disabled = dirty() || nextBusy; }
+  function renderDraft() {
+    const color = hex(draft), actual = emitted(draft);
+    ui.previewHex.textContent = color; ui.hex.value = color; ui.picker.value = color.toLowerCase();
+    for (const key of ['r','g','b','brightness']) { ui[key].value = String(draft[key]); ui[key+'n'].value = String(draft[key]); }
+    ui.lamp.style.background = draft.on && actual.some(Boolean) ? 'rgb('+actual.join(',')+')' : '#dfe7ef';
+    ui.previewDetail.textContent = '亮度 '+draft.brightness+'% · '+(draft.on ? '开关已开启' : '已关闭');
+    ui.power.textContent = draft.on ? '关闭 RGB 灯' : '打开 RGB 灯'; ui.power.setAttribute('aria-pressed',String(draft.on));
+  }
+  function validate(state) {
+    const integer = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
+    if (!state || typeof state.on !== 'boolean' || !['r','g','b'].every(k => integer(state[k],255)) ||
+        !integer(state.brightness,100) || !owners.includes(state.owner) || state.gpio !== 17 ||
+        !Array.isArray(state.emitted) || state.emitted.length !== 3 || !state.emitted.every(v => integer(v,255)) ||
+        !['generation','applied_generation','web_changes','key_changes'].every(k => integer(state[k],0xFFFFFFFF)) ||
+        typeof state.posting_enabled !== 'boolean') throw new Error('返回的灯光状态无效，请重新同步。');
+    return state;
+  }
+  function renderConfirmed(state) {
+    allowed = state.posting_enabled;
+    ui.pinHint.textContent = allowed ? '输入与留言板相同的 PIN，调节后自动应用。' : '请先在 menuconfig → Desktop terminal 设置 4–16 位留言 PIN。';
+    ui.confirmed.textContent = hex(state)+' · '+state.brightness+'% · '+(state.on ? '开启' : '关闭');
+    ui.emitted.textContent = state.emitted.join(', '); ui.owner.textContent = state.owner;
+    ui.counts.textContent = '网页 '+state.web_changes+' 次 · KEY1 '+state.key_changes+' 次';
+    ui.ownerHint.textContent = state.owner !== 'LIGHTS' ? '灯光暂由 '+state.owner+' 接管。网页只修改 LIGHTS 设置，退出该功能后自动恢复，不会打断当前效果。' :
+      state.generation !== state.applied_generation ? '设置已接收，等待开发板应用…' : 'LIGHTS 正在控制灯光；板上 KEY1 切色，KEY2 控制三个普通 LED，KEY3 返回。';
+    if (state.owner === 'LIGHTS' && state.generation === state.applied_generation && !dirty() && !authBlocked)
+      feedback('设置已应用。反馈数值是发送到灯珠的数据，不是光学测量。');
+    enable();
+  }
+  async function request(path, body) {
+    const controller = new AbortController(), timeout = setTimeout(() => controller.abort(),4000);
+    try {
+      const options = {signal:controller.signal,cache:'no-store'};
+      if (body !== undefined) {
+        options.method = 'POST'; options.headers = {'X-Inbox-Pin':ui.pin.value};
+        if (body !== null) { options.headers['Content-Type']='application/json'; options.body=JSON.stringify(body); }
+      }
+      const response = await fetch(path,options);
+      if (!response.ok) { const error = new Error(await response.text() || '请求失败 '+response.status); error.status=response.status; throw error; }
+      return validate(await response.json());
+    } catch (error) { if (controller.signal.aborted) throw new Error('连接超时，请检查供电和 Wi-Fi。'); throw error; }
+    finally { clearTimeout(timeout); }
+  }
+  function schedule(delay = 0) { if (timer !== null) clearTimeout(timer); timer=setTimeout(() => {timer=null; pump();},Math.max(0,delay)); }
+  async function pump() {
+    if (inFlight) return;
+    const write = dirty() && allowed && validPin() && !authBlocked;
+    if (!write && !nextQueued && (!pollPending || document.hidden)) return;
+    const due = Math.max(retryAt,write ? postReady : nextQueued ? lastPost+120 : 0);
+    if (Date.now() < due) {schedule(due-Date.now()); return;}
+    const kind = write ? 'set' : nextQueued ? 'next' : 'get', sentVersion=version, sentDraft={...draft};
+    if (kind==='next') nextQueued=false;
+    inFlight=true;
+    if (kind!=='get') {lastPost=Date.now(); connection('应用中','pending');}
+    try {
+      const state=await request(kind==='set' ? '/api/lights/settings' : kind==='next' ? '/api/lights/next' : '/api/lights/status',
+                                kind==='set' ? sentDraft : kind==='next' ? null : undefined);
+      retryAt=0; pollPending=false;
+      if (kind==='set') acceptedVersion=Math.max(acceptedVersion,sentVersion);
+      if (kind==='next') nextBusy=false;
+      if (!ready || kind==='next' || (!dirty() && version===sentVersion && !editing() && Date.now()-lastEdit>450)) {
+        draft=settings(state); renderDraft();
+      }
+      ready=true; renderConfirmed(state); connection('已连接','ok');
+      if (dirty() && !authBlocked) feedback('正在应用最新设置…');
+      else if (kind!=='get') feedback(state.owner==='LIGHTS' ? '设置已接收，正在同步开发板输出。' : '设置已保存，退出 '+state.owner+' 后恢复。');
+    } catch (error) {
+      retryAt=Date.now()+2000; pollPending=true; connection('连接异常','error');
+      if (kind==='next') {nextBusy=false; feedback('切色结果未确认，可能已执行；不会自动重复切色，将读取实际设置。',true);}
+      else feedback(error.message+(dirty() ? ' 当前编辑已保留。' : ''),true);
+      if (error.status===403 || error.status===503 || (error.status>=400 && error.status<500)) authBlocked=true;
+      enable();
+    } finally {
+      inFlight=false;
+      if ((dirty() && !authBlocked && validPin() && allowed) || nextQueued || (pollPending && !document.hidden))
+        schedule(Math.max(0,retryAt-Date.now(),dirty() && !authBlocked ? postReady-Date.now() : 0));
+    }
+  }
+  function edit(change) {
+    if (!ready || !allowed || !validPin() || nextBusy) return;
+    const wasDirty=dirty(); change(draft); version++; lastEdit=Date.now(); authBlocked=false;
+    postReady=wasDirty ? Math.max(postReady,lastPost+120) : Math.max(lastEdit+100,lastPost+120);
+    renderDraft(); feedback('正在应用最新设置…'); connection('应用中','pending'); enable(); schedule(postReady-Date.now());
+  }
+  for (const key of ['r','g','b','brightness']) {
+    for (const id of [key,key+'n']) ui[id].addEventListener('input',() => {
+      if (ui[id].value==='') return;
+      const value=Number(ui[id].value), max=key==='brightness' ? 100 : 255;
+      if (Number.isInteger(value) && value>=0 && value<=max) edit(color => {color[key]=value; if (key!=='brightness') color.on=true;});
+    });
+  }
+  function editHex(value) {if (/^#[0-9a-f]{6}$/i.test(value)) edit(color => {['r','g','b'].forEach((k,i) => color[k]=parseInt(value.slice(1+i*2,3+i*2),16)); color.on=true;});}
+  ui.picker.addEventListener('input',() => editHex(ui.picker.value)); ui.hex.addEventListener('input',() => editHex(ui.hex.value));
+  ui.power.addEventListener('click',() => edit(color => {color.on=!color.on;})); ui.off.addEventListener('click',() => edit(color => {color.on=false;}));
+  document.querySelectorAll('[data-preset]').forEach(button => button.addEventListener('click',() => edit(color => {
+    [color.r,color.g,color.b]=button.dataset.preset.split(',').map(Number); color.on=true;
+  })));
+  ui.next.addEventListener('click',() => {if (!ready || !validPin() || dirty() || nextBusy) return; nextQueued=true; nextBusy=true; authBlocked=false; enable(); schedule();});
+  ui.apply.addEventListener('click',() => edit(() => {}));
+  ui.pin.addEventListener('input',enable); ui.pin.addEventListener('change',() => {authBlocked=false; retryAt=0; enable(); schedule();});
+  ui.retry.addEventListener('click',() => {authBlocked=false; retryAt=0; pollPending=true; schedule();});
+  for (const id of ['picker','hex','r','g','b','rn','gn','bn','brightness','brightnessn']) ui[id].addEventListener('pointerdown',() => {pointerEditing=true;});
+  document.addEventListener('pointerup',() => {pointerEditing=false;}); document.addEventListener('pointercancel',() => {pointerEditing=false;});
+  window.addEventListener('blur',() => {pointerEditing=false;}); document.addEventListener('visibilitychange',() => {if (!document.hidden) {pollPending=true; schedule();}});
+  setInterval(() => {if (!document.hidden) {pollPending=true; pump();}},1000);
+  renderDraft(); pump();
+})();
+</script></body></html>

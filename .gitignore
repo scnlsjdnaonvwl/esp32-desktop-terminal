@@ -1,0 +1,10 @@
+/firmware/build/
+/firmware/managed_components/
+/firmware/sdkconfig
+/firmware/sdkconfig.old
+/firmware/.vscode/
+__pycache__/
+*.pyc
+/firmware/pc_tools/.venv/
+/firmware/pc_tools/wheels/
+/firmware/pc_tools/music_launcher_settings.json

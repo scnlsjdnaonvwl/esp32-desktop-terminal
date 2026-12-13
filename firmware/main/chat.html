@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 · 小智短文本聊天</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,"Microsoft YaHei",sans-serif;background:#f3f6fa;color:#18334a;margin:0}main{max-width:760px;margin:auto;padding:24px 16px}h1{font-size:25px;margin:0 0 12px}a{color:#1769aa;margin-right:18px}.card{background:white;border:1px solid #dce5ee;border-radius:16px;padding:18px;margin:16px 0}p,small{line-height:1.65}small{color:#586f82}.notice{border-left:4px solid #d99b2a;background:#fff8e5;padding:12px;font-size:14px}input,textarea,button{font:inherit}input,textarea{width:100%;border:1px solid #b6c6d4;border-radius:9px;padding:10px}textarea{min-height:90px;resize:vertical}label{display:block;margin:12px 0 7px}button{background:#1769aa;color:white;border:0;border-radius:9px;padding:10px 15px;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.secondary{background:#637b8d}#phase{font:14px ui-monospace,Consolas,monospace;background:#edf3f8;padding:8px;border-radius:8px}#hint,#feedback{white-space:pre-wrap;overflow-wrap:anywhere}#feedback[data-error="true"]{color:#b12f28}#code{font:28px ui-monospace,monospace;color:#a87314}.bubble{padding:14px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}.user{background:#e4effa;margin-left:30px}.ai{background:#f0f5f8;margin-right:30px}#length[data-over="true"]{color:#b12f28}footer{font-size:13px;line-height:1.7;color:#697e90}#empty{color:#697e90}
+</style></head><body><main>
+<h1>小智 · 短文本实验版</h1><nav><a href="/">留言板</a><a href="/lights">RGB 灯光</a><a href="/music">音乐频谱</a></nav>
+<p class="notice">使用你的小智官方账号，不需要麦克风或扬声器。当前通过官方唤醒词入口实验性发送短文本：<strong>每次最多 48 UTF-8 字节，约 16 个汉字</strong>（标点也占空间），不是官方保证的通用文字 API。长问题不会自动拆分或偷偷转语音；服务策略变化可能使它失效。</p>
+<section class="card"><label for="pin">访问 PIN（与留言板相同）</label><input id="pin" type="password" maxlength="16" autocomplete="off" placeholder="固件中配置的 4–16 位 PIN">
+<div class="actions"><button id="open">打开板上的 AI_CHAT</button><button id="retry" class="secondary">重新连接</button><button id="clear" class="secondary">清空 / 新会话</button></div>
+<div id="phase">请输入 PIN 后连接</div><p id="hint">板上也可直接用菜单选择 AI_CHAT。</p><div id="code"></div><small id="oled">OLED 翻页状态等待连接</small>
+<div class="actions"><button id="prev" class="secondary">OLED 上一页</button><button id="next" class="secondary">OLED 下一页</button></div></section>
+<section class="card"><div id="messages" aria-live="polite"><p id="empty">最新回复会同时显示在这里和 OLED 上。</p></div>
+<label for="question">你的问题</label><textarea id="question" placeholder="例如：天空为什么是蓝色？"></textarea><small id="length">0 / 48 字节</small>
+<div class="actions"><button id="send" disabled>发送文字</button></div><p id="feedback" role="status"></p></section>
+<footer>板上：K1 上一页、K2 下一页、K3 返回菜单。回复最多保存 4096 字节，超出时会明确提示；中文复用 GB2312 字库，生僻字/emoji 显示方框。退出 AI_CHAT 后关闭云端会话，其他功能照常使用。<br>回复只在 RAM 中保存，断电清空；问题会发送给小智官方服务。HTTP 与 PIN 未加密，只在可信局域网使用，不要发送敏感内容或映射到公网。</footer>
+</main><script>
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id), encoder=new TextEncoder();
+  let state=null, fetching=false, acting=false, pinVersion=0, shown=-1, answerNode=null, clearingId=null;
+  let pollTimer=null;
+  const pinOK=()=>$('pin').value.length>=4&&$('pin').value.length<=16;
+  const bytes=()=>encoder.encode($('question').value.trim()).length;
+  function feedback(text,error=false){$('feedback').textContent=text;$('feedback').dataset.error=String(error);}
+  function enable(){
+    const n=bytes(); $('length').textContent=n+' / 48 字节';$('length').dataset.over=String(n>48);
+    $('send').disabled=!pinOK()||acting||!state||!state.active||state.phase!=='READY'||state.busy||n===0||n>48;
+    for(const id of ['open','retry','clear'])$(id).disabled=!pinOK()||acting;
+    for(const id of ['prev','next'])$(id).disabled=!pinOK()||acting||!state||!state.active||!state.answer;
+  }
+  async function request(path,method='GET',body){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+    try{
+      const r=await fetch('/api/chat/'+path,{method,cache:'no-store',signal:controller.signal,
+        headers:{'X-Inbox-Pin':$('pin').value,...(body!==undefined?{'Content-Type':'text/plain; charset=utf-8'}:{})},
+        ...(body!==undefined?{body}:{})});
+      if(!r.ok)throw new Error(r.status===401||r.status===403?'PIN 不正确，请输入与留言板相同的 PIN':await r.text());
+      return method==='GET'?r.json():r.text();
+    }finally{clearTimeout(timer);}
+  }
+  function bubble(text,role){const n=document.createElement('div');n.className='bubble '+role;n.textContent=text;$('messages').appendChild(n);return n;}
+  function render(s){
+    if(typeof s.phase!=='string'||typeof s.answer!=='string'||s.question_max_bytes!==48)throw new Error('开发板状态格式异常');
+    state=s; $('phase').textContent=(s.active?'AI_CHAT':'未进入 AI_CHAT')+' · '+s.phase;
+    $('hint').textContent=s.hint+(s.truncated?'\n回复已达 4096 字节上限，后续内容未保存。':'');
+    $('code').textContent=s.code?'设备码：'+s.code:'';
+    $('oled').textContent='OLED '+s.page+' / '+s.pages+' 页 · 完成 '+s.replies+' 次对话';
+    if(clearingId!==null&&s.request_id!==clearingId)clearingId=null;
+    if(s.request_id!==shown&&clearingId===null){
+      shown=s.request_id;answerNode=null;
+      if(s.question){$('empty')?.remove();bubble(s.question,'user');answerNode=bubble('等待小智回复…','ai');}
+      while($('messages').children.length>20)$('messages').firstElementChild.remove();
+    }
+    if(answerNode)answerNode.textContent=s.answer|| (s.busy?'等待小智回复…':s.hint);
+    enable();
+  }
+  async function poll(){
+    if(fetching||!pinOK())return;fetching=true;const version=pinVersion;
+    try{const s=await request('status');if(version===pinVersion){render(s);feedback('已同步开发板状态');}}
+    catch(e){if(version===pinVersion){state=null;feedback(e.name==='AbortError'?'开发板请求超时，请检查网络':e.message,true);enable();}}
+    finally{fetching=false;}
+  }
+  async function action(path,body){
+    if(acting||!pinOK())return;acting=true;enable();
+    try{
+      const result=await request(path,'POST',body);feedback(result);
+      if(path==='send')$('question').value='';
+      if(path==='clear'){
+        clearingId=state?.request_id??null;shown=clearingId??-1;answerNode=null;
+        const empty=document.createElement('p');empty.id='empty';
+        empty.textContent='最新回复会同时显示在这里和 OLED 上。';
+        $('messages').replaceChildren(empty);$('question').value='';
+      }
+    }
+    catch(e){feedback(e.name==='AbortError'?'请求超时，请同步状态后再确认是否已发送':e.message,true);}
+    finally{acting=false;enable();poll();}
+  }
+  $('question').addEventListener('input',enable);
+  $('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('send').click();}});
+  $('pin').addEventListener('input',()=>{++pinVersion;state=null;enable();clearTimeout(pollTimer);pollTimer=setTimeout(poll,400);});
+  $('open').onclick=()=>action('open');$('retry').onclick=()=>action('retry');$('clear').onclick=()=>action('clear');
+  $('prev').onclick=()=>action('page','-');$('next').onclick=()=>action('page','+');
+  $('send').onclick=()=>{if(!$('send').disabled)action('send',$('question').value.trim());};
+  setInterval(()=>{if(!document.hidden&&!acting)poll();},1000);
+  enable();
+})();
+</script></body></html>

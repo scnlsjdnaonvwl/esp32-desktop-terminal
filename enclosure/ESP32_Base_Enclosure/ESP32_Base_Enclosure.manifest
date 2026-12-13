@@ -1,0 +1,13 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "script",
+  "id": "75d0ce86-afcf-4f2c-ae5e-632565698da8",
+  "author": "Codex",
+  "description": {
+    "": "Two-piece 3D printable ESP32 baseboard enclosure"
+  },
+  "version": "1.0.0",
+  "runOnStartup": false,
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}
