@@ -57,11 +57,11 @@ idf.py -p COMx flash monitor
 
 归档副本从干净配置完成了 ESP-IDF 6.1 编译。旧开发记录包含中文短文本回复、分页与重连的板端实测。此次归档验证覆盖构建和文件内容，实板沿用历史记录。
 
-第三方组件与字体的许可文件保存在各自目录。公开展示见 [WEN的个人博客](https://scnlsjdnaonvwl.github.io/projects/esp32-desktop-terminal.html)。
+第三方组件与字体的许可文件保存在各自目录。公开展示见 [WEN的个人博客](https://yancheng-wen.github.io/projects/esp32-desktop-terminal.html)。
 
 ## 开源许可
 
-Copyright © 2026 scnlsjdnaonvwl
+Copyright © 2026 yancheng-wen
 
 - 原创固件、工具、服务代码及配套文档采用 [MIT](LICENSE)。允许使用、修改、再发布和商用，分发代码或其重要部分时须保留版权和许可声明。
 - `hardware/` 和 `enclosure/` 中的原创硬件与外壳设计采用 [CERN-OHL-P-2.0](LICENSE-HARDWARE)，包括原理图、PCB、制板资料、参数化建模脚本及其导出的模型。允许修改、制造和销售产品。分发设计源文件时请保留适用声明并附上许可证，分发修改版时还须注明修改日期和内容。交付产品时应让接收者能查阅适用声明。
