@@ -57,7 +57,7 @@ idf.py -p COMx flash monitor
 
 归档副本从干净配置完成了 ESP-IDF 6.1 编译。旧开发记录包含中文短文本回复、分页与重连的板端实测。此次归档验证覆盖构建和文件内容，实板沿用历史记录。
 
-第三方组件与字体的许可文件保存在各自目录。公开展示见 [WEN的个人博客](https://yancheng-wen.github.io/projects/esp32-desktop-terminal.html)。
+第三方组件与字体的许可文件保存在各自目录。公开展示见 [Yancheng_Wen的个人博客](https://yancheng-wen.github.io/projects/esp32-desktop-terminal.html)。
 
 ## 开源许可
 
