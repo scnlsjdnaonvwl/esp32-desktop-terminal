@@ -2,7 +2,7 @@
 
 我把自己画的 ESP32 核心板和配套底板组装成一台桌面终端。核心板围绕 ESP32-WROOM-32E 搭建，集成电源、CH343 USB 转串口和 RGB 灯。底板承载 128 × 64 I²C OLED、三个按键和三颗 LED，配合 3D 打印外壳使用。固件用 ESP-IDF 编写。
 
-![ESP32 桌面终端结构及应用流程](docs/architecture.png)
+[![ESP32 桌面终端结构及应用流程](docs/architecture.png)](docs/architecture.svg)
 
 ## 项目文件
 
