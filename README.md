@@ -4,6 +4,8 @@
 
 [![ESP32 桌面终端结构及应用流程](docs/architecture.png)](docs/architecture.svg)
 
+[English diagram (SVG)](docs/architecture-en.svg)
+
 ## 项目文件
 
 | 路径 | 用途 |

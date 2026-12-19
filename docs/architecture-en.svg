@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1030" viewBox="0 0 1640 1030" font-family="Segoe UI, Arial, sans-serif"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#f5f8fc"/><stop offset="1" stop-color="#f5f8fc"/></linearGradient><pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><rect x="30" y="17" width="1" height="1" fill="#d4e3f1"/></pattern></defs><rect width="100%" height="100%" fill="url(#bg)"/><rect width="100%" height="100%" fill="url(#grid)"/>
+<rect x="50" y="45" width="12" height="81" rx="6" fill="#007460" stroke="none" stroke-width="1"/>
+<text x="84.0" y="90" font-size="43" fill="#112e49" font-weight="700">ESP32 Desktop Terminal</text>
+<text x="85.0" y="130" font-size="23" fill="#354e68" font-weight="400">Custom core and carrier boards · Three-button OLED interface · LAN applications</text>
+<rect x="1314" y="56" width="274" height="48" rx="24" fill="#e9f1fa" stroke="#99b4ce" stroke-width="2"/>
+<text x="1371.0" y="87.0" font-size="20" fill="#1760ac" font-weight="700">ESP-IDF · ESP32</text>
+<polyline fill="none" stroke="#99b4ce" stroke-width="2" stroke-linejoin="round" points="50,149 1590,149"/>
+<rect x="50" y="178" width="1540" height="195" rx="23" fill="#e9f1fa" stroke="#99b4ce" stroke-width="2"/>
+<text x="72.0" y="215" font-size="22" fill="#007460" font-weight="700">Hardware</text>
+<rect x="77" y="241" width="264" height="108" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="74" y="235" width="264" height="108" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="89" y="252" width="6" height="24" rx="3" fill="#007460" stroke="none" stroke-width="1"/>
+<text x="107.0" y="275" font-size="24" fill="#112e49" font-weight="700">USB-C</text>
+<text x="94.0" y="312" font-size="18" fill="#354e68" font-weight="400">5 V power and serial debug</text>
+<rect x="399" y="241" width="544" height="108" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="396" y="235" width="544" height="108" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="411" y="252" width="6" height="24" rx="3" fill="#007460" stroke="none" stroke-width="1"/>
+<text x="429.0" y="275" font-size="24" fill="#112e49" font-weight="700">Custom core board</text>
+<text x="416.0" y="312" font-size="18" fill="#354e68" font-weight="400">ESP32-WROOM-32E · CH343 USB-to-serial · RGB LED</text>
+<rect x="1004" y="241" width="565" height="108" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="1001" y="235" width="565" height="108" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="1016" y="252" width="6" height="24" rx="3" fill="#007460" stroke="none" stroke-width="1"/>
+<text x="1034.0" y="275" font-size="24" fill="#112e49" font-weight="700">Custom carrier board</text>
+<text x="1021.0" y="312" font-size="18" fill="#354e68" font-weight="400">3 buttons · 3 LEDs · I²C OLED</text>
+<polyline fill="none" stroke="#007460" stroke-width="4" stroke-linejoin="round" points="338,290 396,290"/>
+<polygon fill="#007460" points="396,290 384.6737620787507,298.22899353209465 384.6737620787507,281.77100646790535"/>
+<polyline fill="none" stroke="#007460" stroke-width="4" stroke-linejoin="round" points="940,290 1001,290"/>
+<polygon fill="#007460" points="1001,290 989.6737620787508,298.22899353209465 989.6737620787508,281.77100646790535"/>
+<polygon fill="#007460" points="940,290 951.3262379212492,281.77100646790535 951.3262379212492,298.22899353209465"/>
+<rect x="50" y="410" width="340" height="490" rx="23" fill="#e9f1fa" stroke="#99b4ce" stroke-width="2"/>
+<text x="72.0" y="447" font-size="22" fill="#1760ac" font-weight="700">Inputs</text>
+<rect x="450" y="410" width="660" height="490" rx="23" fill="#e9f1fa" stroke="#99b4ce" stroke-width="2"/>
+<text x="472.0" y="447" font-size="22" fill="#007460" font-weight="700">ESP32 firmware</text>
+<rect x="1170" y="410" width="420" height="490" rx="23" fill="#e9f1fa" stroke="#99b4ce" stroke-width="2"/>
+<text x="1192.0" y="447" font-size="22" fill="#a14f08" font-weight="700">Outputs and feedback</text>
+<polyline fill="none" stroke="#1760ac" stroke-width="4" stroke-linejoin="round" points="365,529 476,529"/>
+<polygon fill="#1760ac" points="476,529 464.6737620787507,537.2289935320946 464.6737620787507,520.7710064679054"/>
+<polyline fill="none" stroke="#a14f08" stroke-width="4" stroke-linejoin="round" points="1085,529 1195,529"/>
+<polygon fill="#a14f08" points="1195,529 1183.6737620787508,537.2289935320946 1183.6737620787508,520.7710064679054"/>
+<polyline fill="none" stroke="#1760ac" stroke-width="4" stroke-linejoin="round" points="365,675 476,675"/>
+<polygon fill="#1760ac" points="476,675 464.6737620787507,683.2289935320946 464.6737620787507,666.7710064679054"/>
+<polyline fill="none" stroke="#a14f08" stroke-width="4" stroke-linejoin="round" points="1085,675 1195,675"/>
+<polygon fill="#a14f08" points="1195,675 1183.6737620787508,683.2289935320946 1183.6737620787508,666.7710064679054"/>
+<polyline fill="none" stroke="#1760ac" stroke-width="4" stroke-linejoin="round" points="365,821 476,821"/>
+<polygon fill="#1760ac" points="476,821 464.6737620787507,829.2289935320946 464.6737620787507,812.7710064679054"/>
+<polyline fill="none" stroke="#6743a5" stroke-width="4" stroke-linejoin="round" points="1085,821 1195,821"/>
+<polygon fill="#6743a5" points="1195,821 1183.6737620787508,829.2289935320946 1183.6737620787508,812.7710064679054"/>
+<rect x="78" y="477" width="290" height="115" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="75" y="471" width="290" height="115" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="90" y="488" width="6" height="24" rx="3" fill="#1760ac" stroke="none" stroke-width="1"/>
+<text x="108.0" y="511" font-size="24" fill="#112e49" font-weight="700">Onboard buttons</text>
+<text x="95.0" y="548" font-size="18" fill="#354e68" font-weight="400">Up, down, select and back</text>
+<rect x="78" y="623" width="290" height="115" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="75" y="617" width="290" height="115" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="90" y="634" width="6" height="24" rx="3" fill="#1760ac" stroke="none" stroke-width="1"/>
+<text x="108.0" y="657" font-size="24" fill="#112e49" font-weight="700">Web browser</text>
+<text x="95.0" y="694" font-size="18" fill="#354e68" font-weight="400">Phone or PC · HTTP over Wi-Fi</text>
+<rect x="78" y="769" width="290" height="115" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="75" y="763" width="290" height="115" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="90" y="780" width="6" height="24" rx="3" fill="#1760ac" stroke="none" stroke-width="1"/>
+<text x="108.0" y="803" font-size="24" fill="#112e49" font-weight="700">Windows PC</text>
+<text x="95.0" y="840" font-size="18" fill="#354e68" font-weight="400">Audio loopback · FFT data</text>
+<rect x="479" y="477" width="609" height="115" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="476" y="471" width="609" height="115" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="491" y="488" width="6" height="24" rx="3" fill="#007460" stroke="none" stroke-width="1"/>
+<text x="509.0" y="511" font-size="24" fill="#112e49" font-weight="700">Menus and timers</text>
+<text x="496.0" y="548" font-size="18" fill="#354e68" font-weight="400">Debounce → menu selection → clock, stopwatch or Pomodoro</text>
+<rect x="479" y="623" width="609" height="115" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="476" y="617" width="609" height="115" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="491" y="634" width="6" height="24" rx="3" fill="#007460" stroke="none" stroke-width="1"/>
+<text x="509.0" y="657" font-size="24" fill="#112e49" font-weight="700">State and messages</text>
+<text x="496.0" y="694" font-size="18" fill="#354e68" font-weight="400">Async HTTP · lighting, Chinese messages and Xiaozhi text input</text>
+<rect x="479" y="769" width="609" height="115" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="476" y="763" width="609" height="115" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="491" y="780" width="6" height="24" rx="3" fill="#007460" stroke="none" stroke-width="1"/>
+<text x="509.0" y="803" font-size="24" fill="#112e49" font-weight="700">Audio display and media keys</text>
+<text x="496.0" y="840" font-size="18" fill="#354e68" font-weight="400">16 spectrum bands drive graphics and lighting · BLE HID control</text>
+<rect x="1198" y="477" width="370" height="115" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="1195" y="471" width="370" height="115" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="1210" y="488" width="6" height="24" rx="3" fill="#a14f08" stroke="none" stroke-width="1"/>
+<text x="1228.0" y="511" font-size="24" fill="#112e49" font-weight="700">OLED and LEDs</text>
+<text x="1215.0" y="548" font-size="18" fill="#354e68" font-weight="400">Menus, timers and lighting status</text>
+<rect x="1198" y="623" width="370" height="115" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="1195" y="617" width="370" height="115" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="1210" y="634" width="6" height="24" rx="3" fill="#a14f08" stroke="none" stroke-width="1"/>
+<text x="1228.0" y="657" font-size="24" fill="#112e49" font-weight="700">Browser and OLED</text>
+<text x="1215.0" y="694" font-size="18" fill="#354e68" font-weight="400">Sync settings · page Chinese text</text>
+<rect x="1198" y="769" width="370" height="115" rx="15" fill="#d4e3f1" stroke="none" stroke-width="1"/>
+<rect x="1195" y="763" width="370" height="115" rx="15" fill="#ffffff" stroke="#99b4ce" stroke-width="2"/>
+<rect x="1210" y="780" width="6" height="24" rx="3" fill="#6743a5" stroke="none" stroke-width="1"/>
+<text x="1228.0" y="803" font-size="24" fill="#112e49" font-weight="700">Spectrum and controls</text>
+<text x="1215.0" y="840" font-size="18" fill="#354e68" font-weight="400">OLED / RGB · Bluetooth media keys</text>
+<polyline fill="none" stroke="#99b4ce" stroke-width="2" stroke-linejoin="round" points="52,939 1588,939"/>
+<polyline fill="none" stroke="#007460" stroke-width="4" stroke-linejoin="round" points="60,981 98,981"/>
+<polygon fill="#007460" points="98,981 86.67376207875074,989.2289935320946 86.67376207875074,972.7710064679054"/>
+<text x="110.0" y="988.5" font-size="18" fill="#354e68" font-weight="400">Hardware</text>
+<polyline fill="none" stroke="#1760ac" stroke-width="4" stroke-linejoin="round" points="274,981 312,981"/>
+<polygon fill="#1760ac" points="312,981 300.6737620787507,989.2289935320946 300.6737620787507,972.7710064679054"/>
+<text x="324.0" y="988.5" font-size="18" fill="#354e68" font-weight="400">Input data</text>
+<polyline fill="none" stroke="#a14f08" stroke-width="4" stroke-linejoin="round" points="488,981 526,981"/>
+<polygon fill="#a14f08" points="526,981 514.6737620787508,989.2289935320946 514.6737620787508,972.7710064679054"/>
+<text x="538.0" y="988.5" font-size="18" fill="#354e68" font-weight="400">Display and status</text>
+<polyline fill="none" stroke="#6743a5" stroke-width="4" stroke-linejoin="round" points="702,981 740,981"/>
+<polygon fill="#6743a5" points="740,981 728.6737620787508,989.2289935320946 728.6737620787508,972.7710064679054"/>
+<text x="752.0" y="988.5" font-size="18" fill="#354e68" font-weight="400">Audio and controls</text>
+<text x="1580" y="988.5" font-size="18" fill="#354e68" font-weight="400" text-anchor="end">Text chat uses the Xiaozhi service.</text>
+</svg>
